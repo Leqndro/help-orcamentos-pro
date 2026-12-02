@@ -15,7 +15,7 @@
    for(const row of rows.filter(r=>fields.some(k=>String(r[k]||'').toLocaleLowerCase('pt-BR').includes(q)))){
      const b=document.createElement('button');b.type='button';b.className='btn btn-secundario btn-bloco';
      b.textContent=row.nome+(row.telefone?' — '+row.telefone:'');
-     b.onclick=()=>{if(picking){for(const [a,k] of Object.entries({nome:'nome',empresa:'empresa',telefone:'telefone',endereco:'endereco',obs:'observacoes'}))el('cliente-'+a).value=row[k]||'';irPara('tela-cliente');}else form(row);};
+     b.onclick=()=>{if(picking){dadosCliente.clienteId=row.id;for(const [a,k] of Object.entries({nome:'nome',empresa:'empresa',telefone:'telefone',endereco:'endereco',obs:'observacoes'}))el('cliente-'+a).value=row[k]||'';irPara('tela-cliente');}else form(row);};
      list.append(b);
    }
  }
@@ -34,6 +34,13 @@
  function form(row){
    editing=row?.id||null;fields.forEach(k=>el('cad-'+k).value=row?.[k]||'');
    el('clientes-form').hidden=false;el('cad-nome').focus();
+   const history=el('clientes-historico');history.replaceChildren();
+   if(row){
+     const h=document.createElement('p');h.textContent='Histórico de orçamentos';history.append(h);
+     const linked=orcamentosSalvos.filter(o=>o.dadosCliente?.clienteId===row.id);
+     if(!linked.length){const p=document.createElement('p');p.textContent='Nenhum orçamento vinculado.';history.append(p);}
+     for(const o of linked){const b=document.createElement('button');b.type='button';b.className='btn btn-secundario btn-bloco';b.textContent=formatarDataHora(o.dataAtualizacao)+' — '+o.total.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});b.onclick=()=>abrirDetalheOrcamentoSalvo(o.id);history.append(b);}
+   }
  }
  window.abrirClientes=function(selecionar=false){
    if(!ctx){alert('Entre na sua conta para acessar os clientes.');return;}
@@ -41,6 +48,7 @@
  };
  window.voltarClientes=()=>irPara(picking?'tela-cliente':'tela-splash');
  el('clientes-busca').addEventListener('input',render);
+ el('cliente-nome').addEventListener('input',()=>{delete dadosCliente.clienteId;});
  el('clientes-novo').onclick=()=>form(null);
  el('clientes-cancelar').onclick=()=>{el('clientes-form').hidden=true;editing=null;};
  el('clientes-form').addEventListener('submit',async e=>{
