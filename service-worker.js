@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-v12';
+const CACHE_NAME = 'help-orcamentos-pro-v13';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -31,7 +31,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((nomes) =>
       Promise.all(
-        nomes.filter((nome) => nome.startsWith('help-orcamentos-') && nome !== CACHE_NAME).map((nome) => caches.delete(nome))
+        nomes.filter((nome) => nome.startsWith('help-orcamentos-pro-') && nome !== CACHE_NAME).map((nome) => caches.delete(nome))
       )
     )
   );
@@ -41,9 +41,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).hostname.endsWith('.supabase.co')) return;
   event.respondWith(
-    caches.match(event.request).then((respostaCache) => {
+    caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then((respostaCache) => {
       if (respostaCache) return respostaCache;
-      return fetch(event.request).catch(() => event.request.mode === 'navigate' ? caches.match('./index.html') : Response.error());
+      return fetch(event.request).catch(() => event.request.mode === 'navigate' ? caches.open(CACHE_NAME).then(cache => cache.match('./index.html')) : Response.error());
     })
   );
 });
