@@ -52,16 +52,17 @@
       <button class="btn btn-primario" style="padding:20px 42px; font-size:18px; border-radius:14px; box-shadow:0 8px 24px rgba(245,166,35,0.35);" onclick="novoOrcamento()">
         Novo Orçamento
       </button>
-      <button class="btn btn-secundario" onclick="abrirTelaOrcamentosSalvos()">Meus orçamentos</button>
+      <button class="btn btn-secundario" onclick="abrirTelaOrcamentosSalvos()">Meus orçamentos</button><button class="btn btn-secundario" onclick="abrirClientes()">Clientes</button>
       <button class="btn btn-secundario" onclick="exportarBackupPro()">Exportar backup</button>
       <button class="btn btn-secundario" onclick="document.getElementById('pro-import').click()">Restaurar backup</button>
       <input id="pro-import" type="file" accept=".json,application/json" hidden>
       </div>
     </main>
-    <footer><span>Help Orçamentos © Manutenção Predial · v4.2.3 beta</span></footer>
+    <footer><span>Help Orçamentos © Manutenção Predial · v4.3 beta</span></footer>
   </section>
 
-  <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
+  <section class="tela" id="tela-clientes"><header><button class="voltar" onclick="voltarClientes()">‹</button><div class="titulos"><h1>Clientes</h1><p class="sub">Cadastro profissional</p></div></header><main><p id="clientes-status" role="status" style="color:var(--texto-claro)"></p><div class="campo"><label for="clientes-busca">Pesquisar cliente</label><input id="clientes-busca" type="search"></div><button id="clientes-novo" class="btn btn-primario btn-bloco">Novo cliente</button><form id="clientes-form" hidden><div class="campo"><label for="cad-nome">Nome completo</label><input id="cad-nome" type="text" required></div><div class="campo"><label for="cad-empresa">Empresa</label><input id="cad-empresa" type="text" ></div><div class="campo"><label for="cad-cpf_cnpj">CPF/CNPJ</label><input id="cad-cpf_cnpj" type="text" ></div><div class="campo"><label for="cad-telefone">Telefone / WhatsApp</label><input id="cad-telefone" type="tel" ></div><div class="campo"><label for="cad-email">E-mail</label><input id="cad-email" type="email" ></div><div class="campo"><label for="cad-endereco">Endereço</label><input id="cad-endereco" type="text" ></div><div class="campo"><label for="cad-observacoes">Observações</label><input id="cad-observacoes" type="text" ></div><button id="clientes-salvar" class="btn btn-primario btn-bloco" type="submit">Salvar cliente</button><button id="clientes-cancelar" class="btn btn-secundario btn-bloco" type="button">Cancelar</button></form><div id="clientes-lista"></div></main></section>
+<!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
   <section class="tela" id="tela-cliente">
     <header>
       <button class="voltar" onclick="irPara('tela-splash')">‹</button>
@@ -73,7 +74,7 @@
     </header>
     <main>
       <div class="campo">
-        <label>Nome do cliente</label>
+        <button type="button" class="btn btn-secundario btn-bloco" onclick="abrirClientes(true)">Selecionar cliente cadastrado</button><label>Nome do cliente</label>
         <input type="text" id="cliente-nome" placeholder="Nome completo">
       </div>
       <div class="campo">
@@ -374,6 +375,7 @@
 <script src="pro.js?v=4.2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="cloud.js?v=4.2"></script>
-<script src="auth.js?v=4.2"></script>
+<script src="clientes.js?v=4.3"></script>
+<script src="auth.js?v=4.3"></script>
 </body>
 </html>
