@@ -1,13 +1,13 @@
 (function(){
  const el=id=>document.getElementById(id);
  const fields=['nome','empresa','cpf_cnpj','telefone','email','endereco','observacoes'];
- let ctx=null, rows=[], editing=null, picking=false, seq=0, saving=false;
+ let ctx=null, rows=[], editing=null, picking=false, seq=0, saving=false, insertId=null;
  const say=t=>el('clientes-status').textContent=t;
  window.clientesSession=(client,uid)=>{
-   if(ctx?.uid===uid)return;
-   ctx=uid?{client,uid}:null;seq++;rows=[];editing=null;picking=false;
+   if((ctx?.uid||null)===uid)return;
+   ctx=uid?{client,uid}:null;seq++;rows=[];editing=null;picking=false;insertId=null;
    fields.forEach(k=>el('cad-'+k).value='');el('clientes-busca').value='';
-   el('clientes-lista').replaceChildren();el('clientes-form').hidden=true;
+   el('clientes-lista').replaceChildren();el('clientes-historico').replaceChildren();el('clientes-form').hidden=true;say('');
  };
  function render(){
    const list=el('clientes-lista');list.replaceChildren();
@@ -32,7 +32,8 @@
    }catch(e){if(ctx===c&&seq===n)say('Não foi possível consultar. Verifique a conexão.');}
  }
  function form(row){
-   editing=row?.id||null;fields.forEach(k=>el('cad-'+k).value=row?.[k]||'');
+   if(saving)return;
+   editing=row?.id||null;insertId=row?null:crypto.randomUUID();fields.forEach(k=>el('cad-'+k).value=row?.[k]||'');
    el('clientes-form').hidden=false;el('cad-nome').focus();
    const history=el('clientes-historico');history.replaceChildren();
    if(row){
@@ -44,7 +45,7 @@
  }
  window.abrirClientes=function(selecionar=false){
    if(!ctx){alert('Entre na sua conta para acessar os clientes.');return;}
-   picking=selecionar;el('clientes-form').hidden=true;el('clientes-busca').value='';irPara('tela-clientes');load();
+   picking=selecionar;el('clientes-form').hidden=true;el('clientes-historico').replaceChildren();el('clientes-busca').value='';irPara('tela-clientes');load();if(typeof cloudSync==='function')cloudSync();
  };
  window.voltarClientes=()=>irPara(picking?'tela-cliente':'tela-splash');
  el('clientes-busca').addEventListener('input',render);
@@ -53,15 +54,15 @@
  el('clientes-cancelar').onclick=()=>{el('clientes-form').hidden=true;editing=null;};
  el('clientes-form').addEventListener('submit',async e=>{
    e.preventDefault();if(!ctx||saving)return;
-   const c=ctx,id=editing, data=Object.fromEntries(fields.map(k=>[k,el('cad-'+k).value.trim()]));
+   const c=ctx,id=editing,newId=insertId, data=Object.fromEntries(fields.map(k=>[k,el('cad-'+k).value.trim()]));
    if(!data.nome){say('Informe o nome.');return;}
    saving=true;el('clientes-salvar').disabled=true;
    try{
      data.atualizado_em=new Date().toISOString();
      const t=c.client.from('clientes');
-     const res=id?await t.update(data).eq('usuario_id',c.uid).eq('id',id).select('id').single():await t.insert({...data,id:crypto.randomUUID(),usuario_id:c.uid,criado_em:data.atualizado_em}).select('id').single();
+     const res=id?await t.update(data).eq('usuario_id',c.uid).eq('id',id).select('id').single():await t.upsert({...data,id:newId,usuario_id:c.uid,criado_em:data.atualizado_em},{onConflict:'id'}).select('id').single();
      if(res.error)throw res.error;
-     if(ctx!==c)return;el('clientes-form').hidden=true;editing=null;await load();
+     if(ctx!==c)return;el('clientes-form').hidden=true;editing=null;insertId=null;await load();
    }catch(e){if(ctx===c)say('Não foi possível salvar o cliente. Verifique a conexão e tente novamente.');}
    finally{saving=false;el('clientes-salvar').disabled=false;}
  });
