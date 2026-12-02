@@ -14,8 +14,9 @@
   let recuperando=false, ocupado=false;
   function mostrar(session) {
     if (typeof trocarContaPro === 'function') trocarContaPro(session && !recuperando ? session.user.id : null);
+    if(typeof cloudSession==='function')cloudSession(client,session&&!recuperando?session.user.id:null);
     vis(form,!session&&!recuperando);vis(sair,!!session&&!recuperando);vis(recovery,recuperando);
-    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. Orçamentos locais separados por conta.':'Modo local. Entre ou crie uma conta.';
+    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. ':'Modo local. Entre ou crie uma conta.';
   }
   client.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY') recuperando=true;
