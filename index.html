@@ -41,7 +41,10 @@
         </form>
         <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden style="display:none">Sair da conta</button>
       </div>
-      <div class="pro-dashboard" aria-label="Resumo dos orçamentos">
+      <p id="cloud-status" role="status" aria-live="polite">Modo local</p>
+<button class="btn btn-secundario" onclick="cloudImport()">Importar orçamentos locais</button>
+<button class="btn btn-secundario" onclick="cloudSync()">Sincronizar agora</button>
+<div class="pro-dashboard" aria-label="Resumo dos orçamentos">
         <div class="pro-metric"><small>Orçamentos salvos</small><strong id="pro-count">0</strong></div>
         <div class="pro-metric"><small>Valor total orçado</small><strong id="pro-total">R$ 0,00</strong></div>
       </div>
@@ -55,7 +58,7 @@
       <input id="pro-import" type="file" accept=".json,application/json" hidden>
       </div>
     </main>
-    <footer><span>Help Orçamentos © Manutenção Predial · v4.1.1 beta</span></footer>
+    <footer><span>Help Orçamentos © Manutenção Predial · v4.2 beta</span></footer>
   </section>
 
   <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
@@ -366,9 +369,10 @@
 <script src="dados-ar-condicionado.js"></script>
 <script src="logo-data.js"></script>
 <script src="pdf.js"></script>
-<script src="app.js"></script>
-<script src="pro.js"></script>
+<script src="app.js?v=4.2"></script>
+<script src="pro.js?v=4.2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="auth.js?v=4.1.1"></script>
+<script src="cloud.js?v=4.2"></script>
+<script src="auth.js?v=4.2"></script>
 </body>
 </html>
