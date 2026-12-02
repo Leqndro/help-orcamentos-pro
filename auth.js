@@ -13,8 +13,9 @@
   const client=window.supabase.createClient('https://uleivzmhyazezxrtqqdp.supabase.co','sb_publishable_7vmD8Ltw5kP7en1-uBCtSQ_xBdV9lCK');
   let recuperando=false, ocupado=false;
   function mostrar(session) {
+    if (typeof trocarContaPro === 'function') trocarContaPro(session && !recuperando ? session.user.id : null);
     vis(form,!session&&!recuperando);vis(sair,!!session&&!recuperando);vis(recovery,recuperando);
-    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. Orçamentos ainda locais, não vinculados à conta.':'Modo local. Entre ou crie uma conta.';
+    status.textContent=recuperando?'Crie uma nova senha com pelo menos 8 caracteres.':session?'Conta conectada: '+session.user.email+'. Orçamentos locais separados por conta.':'Modo local. Entre ou crie uma conta.';
   }
   client.auth.onAuthStateChange((event,session)=>{
     if(event==='PASSWORD_RECOVERY') recuperando=true;
