@@ -41,7 +41,7 @@
         </form>
         <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden style="display:none">Sair da conta</button>
       </div>
-      <p id="cloud-status" role="status" aria-live="polite">Modo local</p>
+      <p id="cloud-status" style="color:#dbeafe" role="status" aria-live="polite">Modo local</p>
 <button class="btn btn-secundario" onclick="cloudImport()">Importar orçamentos locais</button>
 <button class="btn btn-secundario" onclick="cloudSync()">Sincronizar agora</button>
 <div class="pro-dashboard" aria-label="Resumo dos orçamentos">
@@ -58,7 +58,7 @@
       <input id="pro-import" type="file" accept=".json,application/json" hidden>
       </div>
     </main>
-    <footer><span>Help Orçamentos © Manutenção Predial · v4.2 beta</span></footer>
+    <footer><span>Help Orçamentos © Manutenção Predial · v4.2.1 beta</span></footer>
   </section>
 
   <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
@@ -284,7 +284,7 @@
   <!-- ===== TELA 5: ORÇAMENTOS SALVOS (LISTA) ===== -->
   <section class="tela" id="tela-orcamentos-salvos">
     <header>
-      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <button class="voltar" onclick="irPara('tela-splash')">‹</button>
       <div class="titulos">
         <p class="eyebrow">HISTÓRICO</p>
         <h1>Orçamentos salvos</h1>
@@ -306,6 +306,7 @@
     </header>
     <main id="detalhe-conteudo"></main>
     <footer style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-secundario btn-bloco" onclick="irPara('tela-splash')">Voltar ao painel principal</button>
       <button class="btn btn-primario btn-bloco" onclick="enviarOrcamentoSalvo()">📤 Enviar (gerar PDF)</button>
       <button class="btn btn-secundario btn-bloco" onclick="abrirReciboDeOrcamentoSalvo()">🧾 Gerar recibo deste orçamento</button>
       <button class="btn btn-secundario btn-bloco" onclick="editarOrcamentoSalvo()">✏️ Editar</button>
