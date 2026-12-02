@@ -1,7 +1,7 @@
 function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   /* ---------- ARMAZENAMENTO LOCAL (localStorage) ---------- */
-  const LS_CONFIG_KEY = 'helpOrcPro_config';
-  const LS_ORCAMENTOS_KEY = 'helpOrcPro_orcamentos_salvos';
+  let LS_CONFIG_KEY = 'helpOrcPro_config';
+  let LS_ORCAMENTOS_KEY = 'helpOrcPro_orcamentos_salvos';
   // Copia inicial somente com autorização; nunca altera as chaves originais.
   if (localStorage.getItem(LS_ORCAMENTOS_KEY) === null) {
     const antigos = localStorage.getItem('helpOrc_orcamentos_salvos');
@@ -1029,3 +1029,19 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
       navigator.serviceWorker.register('service-worker.js').catch(() => {});
     });
   }
+
+function trocarContaPro(uid) {
+  const sufixo = uid ? ':' + uid : '';
+  const chave = 'helpOrcPro_orcamentos_salvos' + sufixo;
+  if (LS_ORCAMENTOS_KEY === chave) return;
+  LS_ORCAMENTOS_KEY = chave;
+  LS_CONFIG_KEY = 'helpOrcPro_config' + sufixo;
+  orcamentosSalvos = carregarOrcamentosSalvos();
+  const cfg = carregarConfig();
+  empresaNome = cfg.empresaNome || ''; empresaCnpj = cfg.empresaCnpj || '';
+  meuNome = cfg.meuNome || ''; meuTelefone = cfg.meuTelefone || '';
+  orcamentoAtual = []; orcamentoEmEdicaoId = null; orcamentoSelecionadoId = null;
+  dadosCliente = {nome:'',empresa:'',telefone:'',endereco:'',obs:''};
+  irPara('tela-splash');
+  if (typeof atualizarPainelPro === 'function') atualizarPainelPro();
+}
