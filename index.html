@@ -29,11 +29,17 @@
         <p id="auth-status" role="status" aria-live="polite" style="color:var(--texto-claro)">Carregando autenticação...</p>
         <form id="auth-form">
           <div class="campo"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required></div>
-          <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password" autocomplete="current-password" minlength="6" required></div>
+          <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password" autocomplete="current-password" required></div>
           <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
           <button class="btn btn-secundario btn-bloco" type="button" id="auth-cadastro">Criar conta</button>
+          <button class="btn btn-secundario btn-bloco" type="button" id="auth-reset">Esqueci minha senha</button>
         </form>
-        <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden>Sair da conta</button>
+        <form id="auth-recovery" hidden style="display:none">
+          <div class="campo"><label for="auth-new">Nova senha</label><input id="auth-new" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="campo"><label for="auth-repeat">Confirme a nova senha</label><input id="auth-repeat" type="password" autocomplete="new-password" minlength="8" required></div>
+          <button class="btn btn-primario btn-bloco" type="submit">Salvar nova senha</button>
+        </form>
+        <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden style="display:none">Sair da conta</button>
       </div>
       <div class="pro-dashboard" aria-label="Resumo dos orçamentos">
         <div class="pro-metric"><small>Orçamentos salvos</small><strong id="pro-count">0</strong></div>
@@ -49,7 +55,7 @@
       <input id="pro-import" type="file" accept=".json,application/json" hidden>
       </div>
     </main>
-    <footer><span>Help Orçamentos © Manutenção Predial · v4.0 beta</span></footer>
+    <footer><span>Help Orçamentos © Manutenção Predial · v4.1 beta</span></footer>
   </section>
 
   <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
