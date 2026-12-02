@@ -26,6 +26,7 @@ function validarBackupPro(d) {
 document.getElementById('pro-import').addEventListener('change',async e=>{
   const arquivo=e.target.files[0]; e.target.value='';
   if(!arquivo)return;
+  if(LS_ORCAMENTOS_KEY.includes(':')){alert('Restauração de backup indisponível durante o teste de sincronização.');return;}
   try {
     if(arquivo.size>10*1024*1024)throw Error('Arquivo muito grande.');
     const d=JSON.parse(await arquivo.text());
