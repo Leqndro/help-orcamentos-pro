@@ -1,7 +1,13 @@
 function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   /* ---------- ARMAZENAMENTO LOCAL (localStorage) ---------- */
-  const LS_CONFIG_KEY = 'helpOrc_config';
-  const LS_ORCAMENTOS_KEY = 'helpOrc_orcamentos_salvos';
+  const LS_CONFIG_KEY = 'helpOrcPro_config';
+  const LS_ORCAMENTOS_KEY = 'helpOrcPro_orcamentos_salvos';
+  // Copia inicial somente com autorização; nunca altera as chaves originais.
+  if (localStorage.getItem(LS_ORCAMENTOS_KEY) === null) {
+    const antigos = localStorage.getItem('helpOrc_orcamentos_salvos');
+    const copiar = antigos && confirm('Copiar os orçamentos locais da versão original para a versão Pro? Os originais serão preservados.');
+    localStorage.setItem(LS_ORCAMENTOS_KEY, copiar ? antigos : '[]');
+  }
 
   function carregarConfig() {
     try {
