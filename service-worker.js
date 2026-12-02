@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-pro-v14';
+const CACHE_NAME = 'help-orcamentos-pro-v15';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -14,9 +14,10 @@ const ARQUIVOS_CACHE = [
   './dados-ar-condicionado.js',
   './logo-data.js',
   './pdf.js',
-  './app.js',
-  './pro.js',
-  './auth.js?v=4.1.1',
+  './app.js?v=4.2',
+  './pro.js?v=4.2',
+  './auth.js?v=4.2',
+  './cloud.js?v=4.2',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 ];
 
