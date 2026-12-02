@@ -1,4 +1,4 @@
-const CACHE_NAME = 'help-orcamentos-pro-v18';
+const CACHE_NAME = 'help-orcamentos-pro-v19';
 const ARQUIVOS_CACHE = [
   './index.html',
   './manifest.json',
@@ -16,7 +16,8 @@ const ARQUIVOS_CACHE = [
   './pdf.js',
   './app.js?v=4.2',
   './pro.js?v=4.2',
-  './auth.js?v=4.2',
+  './auth.js?v=4.3',
+  './clientes.js?v=4.3',
   './cloud.js?v=4.2',
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
 ];
