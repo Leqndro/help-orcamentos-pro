@@ -34,6 +34,7 @@ function escaparHTML(valor) { return String(valor ?? '').replace(/[&<>"']/g, c =
   function persistirOrcamentosSalvos() {
     try {
       localStorage.setItem(LS_ORCAMENTOS_KEY, JSON.stringify(orcamentosSalvos));
+      if(typeof cloudChange==='function')cloudChange();
     } catch (e) {
       console.error('Erro ao salvar orçamentos:', e);
       alert('Não foi possível salvar o orçamento neste dispositivo (armazenamento cheio ou bloqueado).');
