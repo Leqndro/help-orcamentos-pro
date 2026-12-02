@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101e35">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Help Orçamentos">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Help Orçamentos - Manutenção Predial</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== TELA 0: APRESENTAÇÃO (SPLASH) ===== -->
+  <section class="tela ativa" id="tela-splash">
+    <main style="justify-content:center; align-items:center; flex:1; gap:0; text-align:center;">
+      <img src="icon-192.png" alt="Help Orçamentos" style="width:84px; height:84px; border-radius:18px; margin-bottom:22px; box-shadow:0 6px 18px rgba(0,0,0,0.35);">
+      <p style="color:var(--amarelo-obra); font-size:14px; font-weight:700; letter-spacing:0.06em; margin:0 0 6px 0;">HELP ORÇAMENTOS</p>
+      <h1 style="color:var(--texto-claro); font-size:28px; font-weight:800; margin:0 0 6px 0; line-height:1.2;">Manutenção Predial</h1>
+      <p style="color:var(--texto-suave); font-size:14px; margin:0 0 44px 0;">Gestão de orçamentos e serviços</p>
+      <div style="width:100%;max-width:480px;text-align:left;margin-bottom:20px">
+        <p id="auth-status" role="status" aria-live="polite" style="color:var(--texto-claro)">Carregando autenticação...</p>
+        <form id="auth-form">
+          <div class="campo"><label for="auth-email">E-mail</label><input id="auth-email" type="email" autocomplete="email" required></div>
+          <div class="campo"><label for="auth-senha">Senha</label><input id="auth-senha" type="password" autocomplete="current-password" minlength="6" required></div>
+          <button class="btn btn-primario btn-bloco" type="submit">Entrar</button>
+          <button class="btn btn-secundario btn-bloco" type="button" id="auth-cadastro">Criar conta</button>
+        </form>
+        <button class="btn btn-secundario btn-bloco" type="button" id="auth-sair" hidden>Sair da conta</button>
+      </div>
+      <div class="pro-dashboard" aria-label="Resumo dos orçamentos">
+        <div class="pro-metric"><small>Orçamentos salvos</small><strong id="pro-count">0</strong></div>
+        <div class="pro-metric"><small>Valor total orçado</small><strong id="pro-total">R$ 0,00</strong></div>
+      </div>
+      <div class="pro-actions">
+      <button class="btn btn-primario" style="padding:20px 42px; font-size:18px; border-radius:14px; box-shadow:0 8px 24px rgba(245,166,35,0.35);" onclick="novoOrcamento()">
+        Novo Orçamento
+      </button>
+      <button class="btn btn-secundario" onclick="abrirTelaOrcamentosSalvos()">Meus orçamentos</button>
+      <button class="btn btn-secundario" onclick="exportarBackupPro()">Exportar backup</button>
+      <button class="btn btn-secundario" onclick="document.getElementById('pro-import').click()">Restaurar backup</button>
+      <input id="pro-import" type="file" accept=".json,application/json" hidden>
+      </div>
+    </main>
+    <footer><span>Help Orçamentos © Manutenção Predial · v4.0 beta</span></footer>
+  </section>
+
+  <!-- ===== TELA 0B: DADOS DO CLIENTE ===== -->
+  <section class="tela" id="tela-cliente">
+    <header>
+      <button class="voltar" onclick="irPara('tela-splash')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">NOVO ORÇAMENTO</p>
+        <h1>Dados do cliente</h1>
+        <p class="sub">Preencha as informações antes de começar</p>
+      </div>
+    </header>
+    <main>
+      <div class="campo">
+        <label>Nome do cliente</label>
+        <input type="text" id="cliente-nome" placeholder="Nome completo">
+      </div>
+      <div class="campo">
+        <label>Empresa (opcional)</label>
+        <input type="text" id="cliente-empresa" placeholder="Preencha se o serviço for para uma empresa">
+      </div>
+      <div class="campo">
+        <label>Telefone</label>
+        <input type="tel" id="cliente-telefone" inputmode="numeric" placeholder="(xx) xxxxx-xxxx" maxlength="15">
+      </div>
+      <div class="campo">
+        <label>Endereço / local do serviço</label>
+        <input type="text" id="cliente-endereco" placeholder="Rua, número, bairro">
+      </div>
+      <div class="campo">
+        <label>Observações (opcional)</label>
+        <input type="text" id="cliente-obs" placeholder="Detalhes adicionais">
+      </div>
+      <div class="campo" style="margin-top:10px; padding-top:14px; border-top:1px dashed var(--linha);">
+        <label>Nome da empresa</label>
+        <input type="text" id="empresa-nome" placeholder="Ex: Silva Manutenção Predial">
+      </div>
+      <div class="campo">
+        <label>CNPJ (opcional)</label>
+        <input type="text" id="empresa-cnpj" placeholder="00.000.000/0000-00">
+      </div>
+      <div class="campo">
+        <label>Seu nome</label>
+        <input type="text" id="meu-nome" placeholder="Quem está enviando o orçamento">
+      </div>
+      <div class="campo">
+        <label>Seu telefone (para receber o PDF)</label>
+        <input type="tel" id="meu-telefone" inputmode="numeric" placeholder="(xx) xxxxx-xxxx" maxlength="15">
+      </div>
+    </main>
+    <footer>
+      <button class="btn btn-primario btn-bloco" onclick="salvarCliente()">Seguir</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 1: HOME ===== -->
+  <section class="tela" id="tela-home">
+    <header>
+      <div class="titulos">
+        <p class="eyebrow">ORÇAMENTOS</p>
+        <h1>Escolha o serviço</h1>
+        <p class="sub" id="home-cliente-sub">Selecione a categoria para montar o orçamento</p>
+      </div>
+    </header>
+    <main id="lista-categorias"></main>
+    <main style="flex:0; padding-top:0;">
+      <div class="resumo-box">
+        <p class="resumo-titulo">ITENS NO ORÇAMENTO</p>
+        <div id="resumo-home"></div>
+      </div>
+    </main>
+    <footer style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primario btn-bloco" onclick="finalizarOrcamento()">Finalizar orçamento</button>
+      <button class="btn btn-secundario btn-bloco" onclick="abrirTelaOrcamentosSalvos()">📁 Orçamentos salvos</button>
+      <button class="btn btn-secundario btn-bloco" onclick="abrirTelaRecibo()">🧾 Gerar recibo</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 2: LISTA DE ITENS DA CATEGORIA ===== -->
+  <section class="tela" id="tela-itens">
+    <header>
+      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow" id="itens-eyebrow">CATEGORIA</p>
+        <h1 id="itens-titulo">Serviços</h1>
+        <p class="sub">Toque num item para adicionar ao orçamento</p>
+      </div>
+    </header>
+    <main>
+      <div id="lista-itens"></div>
+    </main>
+    <footer>
+      <button class="btn btn-secundario btn-bloco" onclick="irPara('tela-home')">‹ Voltar ao início</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 3: FORMULÁRIO DE ITEM ===== -->
+  <section class="tela" id="tela-form">
+    <header>
+      <button class="voltar" onclick="irPara('tela-itens')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">ADICIONAR ITEM</p>
+        <h1 id="form-titulo">Item</h1>
+      </div>
+    </header>
+    <main>
+      <div class="campo" id="form-campo-nome" style="display:none;">
+        <label>Descrição do serviço</label>
+        <input type="text" id="form-nome-personalizado" placeholder="Ex: chuveiro, torneira, filtro...">
+      </div>
+      <div class="campo">
+        <label>Cômodo (opcional)</label>
+        <input type="text" id="form-comodo" placeholder="Ex: Sala, Cozinha, Quarto 1...">
+      </div>
+      <div class="campo">
+        <label id="form-label-qtd">Quantidade</label>
+        <input type="number" inputmode="decimal" id="form-quantidade" placeholder="0" min="0" step="0.01">
+      </div>
+      <div class="campo">
+        <label id="form-label-mao">Valor da mão de obra (R$)</label>
+        <input type="number" inputmode="decimal" id="form-maodeobra" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="campo" id="form-preview-total" style="display:none;">
+        <label>Total do item</label>
+        <div class="campo" style="background: var(--concreto-claro); border-radius:8px; padding:13px 14px; color: var(--amarelo-obra); font-weight:700; font-size:16px;" id="form-total-valor">R$ 0,00</div>
+      </div>
+    </main>
+    <footer>
+      <button class="btn btn-primario btn-bloco" onclick="confirmarItem()">Adicionar item</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 3B: FORMULÁRIO POR MEDIDAS ===== -->
+  <section class="tela" id="tela-form-medidas">
+    <header>
+      <button class="voltar" onclick="voltarDaTelaMedidas()">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">GESSO</p>
+        <h1 id="medidas-titulo">Item</h1>
+        <p class="sub" id="medidas-subtitulo">Informe o valor e as medidas dos cômodos</p>
+      </div>
+    </header>
+    <main>
+      <div class="campo">
+        <label id="medidas-valor-label">Valor por m² (R$)</label>
+        <input type="number" inputmode="decimal" id="medidas-valor-m2" placeholder="0,00" min="0" step="0.01">
+      </div>
+
+      <div class="campo">
+        <label>Cômodo (opcional)</label>
+        <input type="text" id="medidas-comodo" placeholder="Ex: Sala, Cozinha, Quarto 1...">
+      </div>
+
+      <div id="medidas-campos"></div>
+
+      <div class="campo" id="medidas-preview-campo">
+        <label id="medidas-preview-label">Total da medida</label>
+        <div style="background:var(--concreto-claro); border-radius:8px; padding:13px 14px; color:var(--texto-claro); font-weight:600;" id="medidas-preview-area">0,00</div>
+      </div>
+
+      <div class="campo" id="medidas-preview-total-campo">
+        <label>Total deste cômodo</label>
+        <div style="background:var(--concreto-claro); border-radius:8px; padding:13px 14px; color:var(--amarelo-obra); font-weight:700; font-size:16px;" id="medidas-preview-total">R$ 0,00</div>
+      </div>
+
+      <div class="resumo-box" id="medidas-itens-adicionados">
+        <p class="resumo-titulo">CÔMODOS ADICIONADOS</p>
+        <div id="lista-medidas-adicionadas">
+          <p class="resumo-vazio">Nenhum cômodo adicionado</p>
+        </div>
+      </div>
+    </main>
+    <footer style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primario btn-bloco" onclick="confirmarItemMedidas()">+ Adicionar cômodo</button>
+      <button class="btn btn-secundario btn-bloco" onclick="voltarDaTelaMedidas()">‹ Voltar</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 3C: LISTA DE MATERIAIS (PINTURA) ===== -->
+  <section class="tela" id="tela-materiais">
+    <header>
+      <button class="voltar" onclick="irPara('tela-itens')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">MATERIAIS</p>
+        <h1>Lista de materiais</h1>
+        <p class="sub">Digite os materiais necessários</p>
+      </div>
+    </header>
+    <main id="materiais-campos"></main>
+    <main style="flex:0; padding-top:0;">
+      <button class="btn btn-secundario btn-bloco" onclick="adicionarCamposMateriais(5)">+ Adicionar mais campos</button>
+    </main>
+    <footer>
+      <button class="btn btn-primario btn-bloco" onclick="gerarPDFMateriais()">📄 Finalizar e gerar PDF</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 4: RELATÓRIO FINAL ===== -->
+  <section class="tela" id="tela-relatorio">
+    <header>
+      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">RELATÓRIO</p>
+        <h1>Resumo do orçamento</h1>
+        <p class="sub" id="relatorio-categoria">Resumo geral</p>
+      </div>
+    </header>
+    <main id="relatorio-lista"></main>
+    <main style="flex: 0; padding-top: 0;">
+      <div class="total-box">
+        <span class="label">TOTAL MÃO DE OBRA</span>
+        <span class="valor" id="relatorio-total">R$ 0,00</span>
+      </div>
+    </main>
+    <footer style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primario btn-bloco" onclick="salvarOrcamentoAtual()">💾 Salvar orçamento</button>
+      <button class="btn btn-secundario btn-bloco" id="btn-pdf-drywall" style="display:none;" onclick="gerarPDFMateriaisDrywall()">🧱 PDF de materiais (Gesso)</button>
+      <button class="btn btn-secundario btn-bloco" id="btn-pdf-medidas-drywall" style="display:none;" onclick="gerarPDFMedidasDryWall()">📐 PDF de medidas (Gesso)</button>
+      <button class="btn btn-secundario btn-bloco" onclick="irPara('tela-home')">Início</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 5: ORÇAMENTOS SALVOS (LISTA) ===== -->
+  <section class="tela" id="tela-orcamentos-salvos">
+    <header>
+      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">HISTÓRICO</p>
+        <h1>Orçamentos salvos</h1>
+        <p class="sub">Toque em um orçamento para ver detalhes</p>
+      </div>
+    </header>
+    <main id="lista-orcamentos-salvos"></main>
+  </section>
+
+  <!-- ===== TELA 6: DETALHE DO ORÇAMENTO SALVO ===== -->
+  <section class="tela" id="tela-orcamento-detalhe">
+    <header>
+      <button class="voltar" onclick="irPara('tela-orcamentos-salvos')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">ORÇAMENTO SALVO</p>
+        <h1 id="detalhe-titulo">Cliente</h1>
+        <p class="sub" id="detalhe-data">Salvo em --/--/----</p>
+      </div>
+    </header>
+    <main id="detalhe-conteudo"></main>
+    <footer style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primario btn-bloco" onclick="enviarOrcamentoSalvo()">📤 Enviar (gerar PDF)</button>
+      <button class="btn btn-secundario btn-bloco" onclick="abrirReciboDeOrcamentoSalvo()">🧾 Gerar recibo deste orçamento</button>
+      <button class="btn btn-secundario btn-bloco" onclick="editarOrcamentoSalvo()">✏️ Editar</button>
+      <button class="btn btn-secundario btn-bloco" style="color:var(--vermelho-remover); border-color:var(--vermelho-remover);" onclick="excluirOrcamentoSalvo()">🗑️ Excluir</button>
+    </footer>
+  </section>
+
+  <!-- ===== TELA 7: RECIBO ===== -->
+  <section class="tela" id="tela-recibo">
+    <header>
+      <button class="voltar" onclick="irPara('tela-home')">‹</button>
+      <div class="titulos">
+        <p class="eyebrow">RECIBO</p>
+        <h1>Gerar recibo</h1>
+        <p class="sub">Preencha os dados do recibo</p>
+      </div>
+    </header>
+    <main>
+      <div class="campo">
+        <label>Recebi de (nome do pagador)</label>
+        <input type="text" id="recibo-pagador" placeholder="Nome completo">
+      </div>
+      <div class="campo">
+        <label>CPF/CNPJ do pagador (opcional)</label>
+        <input type="text" id="recibo-doc-pagador" placeholder="000.000.000-00">
+      </div>
+      <div class="campo">
+        <label>Valor (R$)</label>
+        <input type="number" inputmode="decimal" id="recibo-valor" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="campo">
+        <label>Referente a</label>
+        <input type="text" id="recibo-referente" placeholder="Ex: Serviços de elétrica e hidráulica">
+      </div>
+      <div class="campo">
+        <label>Forma de pagamento (opcional)</label>
+        <input type="text" id="recibo-forma-pagamento" placeholder="Dinheiro, Pix, Cartão...">
+      </div>
+      <div class="campo">
+        <label>Cidade</label>
+        <input type="text" id="recibo-cidade" placeholder="Cidade onde o recibo é emitido">
+      </div>
+      <div class="campo">
+        <label>Data</label>
+        <input type="date" id="recibo-data">
+      </div>
+    </main>
+    <footer>
+      <button class="btn btn-primario btn-bloco" onclick="gerarReciboPDF()">🧾 Gerar e enviar recibo</button>
+    </footer>
+  </section>
+
+</div>
+
+<script src="dados-categorias.js"></script>
+<script src="dados-eletrica.js"></script>
+<script src="dados-hidraulica.js"></script>
+<script src="dados-drywall.js"></script>
+<script src="dados-pintura.js"></script>
+<script src="dados-alvenaria.js"></script>
+<script src="dados-ar-condicionado.js"></script>
+<script src="logo-data.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+<script src="pro.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
